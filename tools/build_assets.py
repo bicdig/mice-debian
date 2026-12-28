@@ -46,9 +46,11 @@ def mouse(color='#000',w=5):
     return (f'<g fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round">'
       '<path d="M94 66C78 38 56 30 38 36C16 44 14 68 30 74H72C84 74 92 72 94 66Z"/><path d="M52 34C48 14 74 14 70 40"/>'
       f'<path d="M26 72C10 80 4 66 8 54"/><circle cx="74" cy="57" r="1.8" fill="{color}"/></g>')
+import sys; sys.path.insert(0,str(ROOT/'tools'))
+from art import ART as art_set, tile as art_tile
 for key,art in ART.items():
     body=CRAYON+f'<g filter="url(#c)"><rect x="5" y="5" width="90" height="90" rx="23" fill="#fffdf9" stroke="#d9d2c7" stroke-width="1.5"/>{art}</g>'
-    for n in NAMES[key]: render(svg(body),THEME/f'256x256/apps/{n}.png')
+    for n in NAMES[key]: render(art_tile(art_set[key]),THEME/f'256x256/apps/{n}.png')
 def folder(mark='',fill=FOLDER):
     front='M6 30Q6 24 13 24H79Q86 24 86 30V58Q86 66 78 66H14Q6 66 6 58Z'
     body=(CRAYON+f'<g filter="url(#c)"><g transform="translate(4 14)" stroke="{K}" stroke-width="2" stroke-linejoin="round">'

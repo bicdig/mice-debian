@@ -17,6 +17,9 @@ for line in open('config/mice.dconf'):
 for k in ('enabled-extensions','disabled-extensions','disable-user-extensions'):
     subprocess.run(['dconf','reset','/org/gnome/shell/'+k], check=True)
 PY
+if [ "$(xdg-mime query default inode/directory 2>/dev/null)" = nemo.desktop ]; then
+  xdg-mime default org.gnome.Nautilus.desktop inode/directory; dconf reset /org/gnome/shell/favorite-apps
+fi
 dconf load /org/gnome/ < "$STATE/backup.dconf"
 python3 tools/app_icons.py restore
 if [ -f "$STATE/gtk3.css.bak" ]; then cp "$STATE/gtk3.css.bak" "$CFG/gtk-3.0/gtk.css"; elif [ -f "$STATE/gtk3.done" ]; then rm -f "$CFG/gtk-3.0/gtk.css"; fi

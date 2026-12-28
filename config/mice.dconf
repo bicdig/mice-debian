@@ -51,10 +51,10 @@ sigma=30
 corner-radius=22
 
 [org/gnome/shell/extensions/blur-my-shell/overview]
-blur=true
+blur=false
 
 [org/gnome/shell/extensions/blur-my-shell/appfolder]
-blur=true
+blur=false
 
 [org/gnome/shell/extensions/hidetopbar]
 enable-intellihide=true
@@ -63,3 +63,6 @@ mouse-sensitive=true
 mouse-sensitive-fullscreen-window=true
 show-in-overview=true
 pressure-threshold=0
+
+[org/nemo/window-state]
+start-with-menu-bar=false

@@ -10,7 +10,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 if [ "${1:-}" != --skip-apt ]; then
   # 某个第三方软件源出错时不中断
   sudo apt-get update || true
-  sudo apt-get install -y git gnome-shell-extension-ubuntu-dock gnome-sushi dconf-cli librsvg2-common librsvg2-bin python3-gi gir1.2-gtk-3.0 libglib2.0-bin fonts-noto-cjk
+  sudo apt-get install -y git gnome-shell-extension-ubuntu-dock gnome-sushi dconf-cli librsvg2-common librsvg2-bin python3-gi gir1.2-gtk-3.0 libglib2.0-bin fonts-noto-cjk nemo
 else
   shift
 fi
@@ -39,3 +39,16 @@ for key, add in (('enabled-extensions', True), ('disabled-extensions', False)):
     if add: v.append('ubuntu-dock@ubuntu.com')
     subprocess.run(['dconf','write','/org/gnome/shell/'+key, str(v) if v else '@as []'], check=True)
 PY
+# Ubuntu 自带的“文件”侧栏不能拖动，改用 Nemo
+if command -v nemo >/dev/null; then
+  xdg-mime default nemo.desktop inode/directory
+  python3 - <<'PY'
+import ast, subprocess
+k='/org/gnome/shell/favorite-apps'
+s=subprocess.check_output(['dconf','read',k],text=True).strip() or subprocess.check_output(['gsettings','get','org.gnome.shell','favorite-apps'],text=True).strip()
+v=ast.literal_eval(s.replace('@as ','')) if s else []
+v=['nemo.desktop' if a=='org.gnome.Nautilus.desktop' else a for a in v]
+if 'nemo.desktop' not in v: v.insert(0,'nemo.desktop')
+subprocess.run(['dconf','write',k,str(v)],check=True)
+PY
+fi

@@ -4,3 +4,9 @@ button.titlebutton.close { background: #ff5f57; }
 button.titlebutton.minimize { background: #febc2e; }
 button.titlebutton.maximize { background: #28c840; }
 button.titlebutton:hover { color: rgba(0,0,0,.6); }
+
+/* 纯白标题栏和工具栏 (Nemo 等) */
+.titlebar, headerbar, .titlebar:backdrop, headerbar:backdrop, menubar, toolbar, .primary-toolbar, actionbar { background: #ffffff; background-image: none; box-shadow: none; border-color: #ececec; color: #1d1d1f; }
+.nemo-window .sidebar, .nemo-window .sidebar .view { background-color: #f6f6f5; color: #1d1d1f; }
+/* 桌面图标文字：黑色 */
+.file-label, label.file-label:backdrop, .file-label-dark { color: #1d1d1f; text-shadow: 0 0 3px #ffffff; }

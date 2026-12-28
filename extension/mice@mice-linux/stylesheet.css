@@ -4,3 +4,13 @@
 .mice-logo { icon-size: 22px; }
 #overviewGroup .app-well-app .overview-icon { border-radius: 24px; }
 #dashtodockContainer .show-apps .overview-icon, #dashtodockContainer .show-apps StIcon { color: #3a3c42; }
+
+/* 启动台和程序坞：浅色背景、黑字 */
+#overviewGroup { background-color: #eef0f2; }
+.overview-icon, .overview-icon StLabel, .app-folder .overview-icon, .app-folder-dialog, .app-folder-dialog StLabel, .folder-name-label { color: #1d1d1f; }
+.search-entry { color: #1d1d1f; background-color: #ffffff; }
+.dash-label { color: #1d1d1f; background-color: #ffffff; border: 1px solid #e3e3e1; }
+.overview-tile, .app-well-app .overview-tile, .grid-search-result, .app-folder, .overview-tile.app-folder { background-color: transparent; color: #1d1d1f; }
+.overview-tile:hover, .overview-tile:focus { background-color: rgba(0, 0, 0, 0.06); }
+.overview-tile StLabel { color: #1d1d1f; }
+.search-entry { border: 1px solid #dcdcda; }
