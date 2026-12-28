@@ -14,9 +14,9 @@ STATE = pathlib.Path(os.environ.get('XDG_STATE_HOME') or HOME/'.local/state')/'m
 APPS = DATA/'applications'; ICONS = DATA/'icons/Mice/256x256/apps'
 MANIFEST = STATE/'apps.json'
 
-def render(ident, name, used_art):
+def render(ident, name, used_art, categories):
     for salt in range(4096):
-        svg = tile(match(ident, salt), ident, salt)
+        svg = tile(match(ident, salt, categories))
         signature = hashlib.sha256(svg.encode('utf-8')).hexdigest()
         if signature in used_art:
             continue
@@ -38,9 +38,10 @@ def apply():
         src = app.get_filename()
         if not src: continue
         count += 1
+        categories = app.get_string('Categories') or ''
         slug = re.sub(r'[^a-zA-Z0-9_.-]+', '-', ident.removesuffix('.desktop')).strip('-.') or 'app'
         name = f"mice-app-{slug}-{hashlib.sha256(ident.encode('utf-8')).hexdigest()[:10]}"
-        render(ident, name, used_art)
+        render(ident, name, used_art, categories)
         text = pathlib.Path(src).read_text(encoding='utf-8')
         head = text.index('[Desktop Entry]'); end = text.find('\n[', head)
         end = len(text) if end < 0 else end

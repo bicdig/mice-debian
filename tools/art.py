@@ -34,11 +34,20 @@ ART={
 'draw':(2,[(C(40,40,17),RED),(C(62,44,17),YEL),(C(49,62,17),BLU)]),
 'network':(1,[('M24 44Q50 20 76 44',BLU,8),('M35 56Q50 42 65 56',BLU,8),(C(50,69,8),DRK)]),
 'language':(2,[(R(19,24,48,38,12),PUR),(R(39,44,42,34,12),BLU),('M50 68l10-18l10 18M54 62h12',WHT,4),('M28 36h24M40 31v5M30 52q16-4 18-16',WHT,4)]),
+'code':(3,[(R(18,24,64,52,9),DRK),('M31 39L42 50L31 61',GRN,6),('M50 61H68',WHT,5),(C(70,34,4),YEL)]),
+'startup':(2,[(R(22,25,56,50,8),BLU),(R(29,32,42,35,5),WHT),('M45 39L61 50L45 61Z',GRN),(R(38,68,24,5,2),ORG)]),
+'scan':(4,[(R(29,19,42,61,5),WHT),('M37 31H63M37 40H57M37 49H63',PAL,3),('M24 37V27Q24 23 28 23H38M76 37V27Q76 23 72 23H62M24 62V72Q24 76 28 76H38M76 62V72Q76 76 72 76H62',BLU,4)]),
+'drivers':(5,[(R(27,27,46,46,10),BLU),(GEAR,YEL),('M45 50H55M50 45V55',DRK,4)]),
+'power':(1,[(R(19,27,62,47,8),DRK),(R(25,34,50,33,5),'#fff2b8'),('M31 54H39L44 42L51 62L57 49L62 54H69',GRN,4),(C(50,75,4),YEL)]),
+'game':(0,[(R(19,33,62,39,17),PUR),('M35 44V61M27 52H43',WHT,5),(C(62,48,4),YEL),(C(70,58,4),GRN)]),
+'tools':(5,[(GEAR,GRY),(C(50,53,17),'#dde1e7'),(C(50,53,8),'#69707d'),('M61 60L75 74',ORG,6)]),
 }
 # (关键字, 图形名)，按顺序匹配应用 ID
-MATCH=[(('nautilus','nemo'),'files'),(('firefox','chrom','epiphany','browser','edge'),'browser'),(('terminal','ptyxis','console'),'terminal'),
+MATCH=[(('nautilus','nemo'),'files'),(('firefox','chrom','epiphany','browser','edge'),'browser'),(('terminal','ptyxis','console','byobu'),'terminal'),
  (('thunderbird','evolution','geary','mail'),'mail'),(('rhythmbox','music'),'music'),(('loupe','eog','shotwell','photos','image'),'photos'),
- (('gnome.settings','control-center'),'settings'),(('software-properties','update','upgrade'),'update'),(('software','snap-store','app-center'),'store'),
+ (('gnome.settings','control-center'),'settings'),(('startup','gnome-session-properties'),'startup'),(('simple-scan','scanner'),'scan'),
+ (('additional-drivers','software-properties-drivers','driver-manager','jockey'),'drivers'),(('software-properties','update','upgrade'),'update'),(('software','snap-store','app-center'),'store'),
+ (('idle','thonny','geany','vscodium','code-oss'),'code'),(('powerstats','energy-statistics','power-statistics'),'power'),
  (('calendar',),'calendar'),(('texteditor','gedit','text-editor'),'notes'),(('calculator',),'calculator'),(('snapshot','cheese','camera'),'camera'),
  (('totem','videos','vlc'),'video'),(('writer',),'writer'),(('libreoffice-calc',),'calc'),(('impress',),'impress'),(('draw','gimp','inkscape','paint'),'draw'),
  (('evince','papers','document','libreoffice'),'document'),(('yelp','help'),'help'),(('clocks',),'clock'),(('monitor','sysprof','power-statistics'),'monitor'),
@@ -64,33 +73,35 @@ def fallback(ident, salt=0):
     ]
     return digest[0]%len(SHAPES),motifs[digest[4]%len(motifs)]
 
-def match(ident, salt=0):
-    low=ident.lower()
-    return next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None) or fallback(ident,salt)
+def variant(art,ident,salt=0):
+    digest=hashlib.blake2b(f'{ident}\0variant\0{salt}'.encode(),digest_size=8).digest()
+    shape=(art[0]+digest[0])%len(SHAPES)
+    parts=[tuple(part) for part in art[1]]
+    palette=[RED,ORG,GRN,BLU,PUR,DRK]
+    choices=[i for i,part in enumerate(parts) if part[1] not in (WHT,'#fff','#ffffff')]
+    if choices:
+        index=choices[digest[1]%len(choices)]
+        part=parts[index]
+        color=palette[digest[2]%len(palette)]
+        parts[index]=(part[0],color,*part[2:])
+    return shape,parts
 
-def identity_badge(ident,salt=0):
-    """A small graphic signature distinguishes apps sharing a category motif."""
-    d=hashlib.blake2b(f'{ident}\0badge\0{salt}'.encode(),digest_size=8).digest()
-    colors=[RED,ORG,GRN,BLU,PUR,DRK]
-    color=colors[d[0]%len(colors)]
-    mark=d[1]%8
-    x,y=76,76
-    body=f'<path d="{C(x,y,15)}" fill="#fffdf9" stroke="{DRK}" stroke-width="2.5"/>'
-    if mark==0: body+=f'<path d="M{x} 67V85M67 {y}H85" stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
-    elif mark==1: body+=f'<path d="M68 81L76 67L84 81Z" fill="{color}" stroke="{DRK}" stroke-width="1.8"/>'
-    elif mark==2: body+=f'<circle cx="71" cy="76" r="4" fill="{color}"/><circle cx="81" cy="76" r="4" fill="{colors[d[2]%len(colors)]}"/>'
-    elif mark==3: body+=f'<path d="M68 76Q72 68 76 76T84 76" fill="none" stroke="{color}" stroke-width="3.5" stroke-linecap="round"/>'
-    elif mark==4: body+=f'<path d="M70 70H82V82H70Z" fill="{color}" stroke="{DRK}" stroke-width="1.8"/><circle cx="76" cy="76" r="2.5" fill="#fffdf9"/>'
-    elif mark==5: body+=f'<path d="M70 72H82M70 76H82M70 80H82" stroke="{color}" stroke-width="2.5" stroke-linecap="round"/>'
-    elif mark==6: body+=f'<path d="M76 68L78 74L84 76L78 78L76 84L74 78L68 76L74 74Z" fill="{color}" stroke="{DRK}" stroke-width="1.5"/>'
-    else: body+=f'<path d="M71 82V70L82 67V79" fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="82" r="3" fill="{color}"/>'
-    # Two tiny colored rivets add more combinations while keeping the same clay style.
-    body+=f'<circle cx="66" cy="66" r="2.6" fill="{colors[d[3]%len(colors)]}" stroke="{DRK}" stroke-width="1"/><circle cx="86" cy="86" r="2.6" fill="{colors[d[4]%len(colors)]}" stroke="{DRK}" stroke-width="1"/>'
-    return body
+def match(ident, salt=0, categories=''):
+    low=ident.lower()
+    art=next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None)
+    if art is None:
+        cats=set(categories.split(';'))
+        art=(ART['code'] if 'Development' in cats else ART['video'] if 'AudioVideo' in cats else
+             ART['document'] if 'Office' in cats else ART['photos'] if 'Graphics' in cats else
+             ART['network'] if 'Network' in cats else ART['game'] if 'Game' in cats else
+             ART['tools'] if 'Utility' in cats or 'System' in cats else None)
+    if art is None:
+        return fallback(ident,salt)
+    return art if salt==0 else variant(art,ident,salt)
 def _mix(c,t,a):
     x=[int(c[i:i+2],16) for i in (1,3,5)]; y=[int(t[i:i+2],16) for i in (1,3,5)]
     return '#%02x%02x%02x'%tuple(round(p+(q-p)*a) for p,q in zip(x,y))
-def tile(art, ident=None, salt=0):
+def tile(art):
     shape,parts=art
     box='filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"'
     defs=(f'<filter id="sh" {box}><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-opacity=".22"/></filter>'
@@ -101,13 +112,9 @@ def tile(art, ident=None, salt=0):
     body=''
     for part in parts:
         p,c=part[0],_mix(part[1],'#ffffff',.06)
-        if p.startswith('TEXT:'):
-            body+=f'<text x="50" y="63" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="36" fill="{c}">{p[5:]}</text>'
-        elif len(part)>2:
+        if len(part)>2:
             body+=f'<path d="{p}" fill="none" stroke="{c}" stroke-width="{part[2]}" stroke-linecap="round" stroke-linejoin="round" filter="url(#clay)"/>'
         else:
             body+=f'<path d="{p}" fill="{c}" stroke="{c}" stroke-width="2" stroke-linejoin="round" filter="url(#clay)"/>'
-    if ident is not None:
-        body+=identity_badge(ident,salt)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100"><defs>{defs}</defs>'
       f'<path d="{SHAPES[shape]}" fill="#ffffff" filter="url(#sh)"/><g transform="translate(50 50) scale(.93) translate(-50 -51)">{body}</g></svg>')
