@@ -25,6 +25,13 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$CFG/gtk-3.0" "$STATE" "$SHARE/icons" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions" "$CFG/gtk-4.0"
 # 只在第一次安装时备份，重复运行不会覆盖原始设置
+if [ ! -f "$STATE/dconf-before.json" ]; then
+  if [ -f "$STATE/backup.dconf" ]; then
+    python3 tools/dconf_state.py capture-before "$STATE/backup.dconf"
+  else
+    python3 tools/dconf_state.py capture-before
+  fi
+fi
 if [ ! -f "$STATE/backup.dconf" ]; then
   dconf dump /org/gnome/ > "$STATE/backup.dconf"
   [ -f "$CFG/gtk-4.0/gtk.css" ] && cp "$CFG/gtk-4.0/gtk.css" "$STATE/gtk.css.bak"
@@ -53,4 +60,5 @@ for k,v in (('enabled-extensions',on),('disabled-extensions',off)):
     subprocess.run(['dconf','write','/org/gnome/shell/'+k, str(v) if v else '@as []'], check=True)
 subprocess.run(['dconf','write','/org/gnome/shell/disable-user-extensions','false'], check=True)
 PY
+python3 tools/dconf_state.py capture-applied
 echo; echo "Mice 安装完成。请注销后重新登录一次。"

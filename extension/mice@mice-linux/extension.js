@@ -1,7 +1,21 @@
 import Gio from 'gi://Gio';
+import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+function findOpenFolderDialog(actor) {
+    if (actor.has_style_class_name?.('app-folder-dialog-container') &&
+        actor.visible && typeof actor.popdown === 'function')
+        return actor;
+
+    for (const child of actor.get_children?.() ?? []) {
+        const dialog = findOpenFolderDialog(child);
+        if (dialog)
+            return dialog;
+    }
+    return null;
+}
 
 export default class MiceExtension extends Extension {
     enable() {
@@ -19,9 +33,52 @@ export default class MiceExtension extends Extension {
         this._clockIndex = this._clockParent.get_children().indexOf(this._clock);
         this._clockParent.remove_child(this._clock);
         Main.panel._rightBox.add_child(this._clock);
+
+        this._folderClick = null;
+        this._folderClickId = global.stage.connect('captured-event', (_stage, event) => {
+            const type = event.type();
+            if (type === Clutter.EventType.BUTTON_PRESS) {
+                this._folderClick = null;
+                if (event.get_button() !== 1)
+                    return Clutter.EVENT_PROPAGATE;
+
+                const dialog = findOpenFolderDialog(global.stage);
+                if (!dialog)
+                    return Clutter.EVENT_PROPAGATE;
+
+                const [x, y] = event.get_coords();
+                const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+                if (!target || !dialog.contains(target))
+                    this._folderClick = {dialog, x, y};
+            } else if (type === Clutter.EventType.MOTION && this._folderClick) {
+                const [x, y] = event.get_coords();
+                const dx = x - this._folderClick.x;
+                const dy = y - this._folderClick.y;
+                if (dx * dx + dy * dy > 144)
+                    this._folderClick = null;
+            } else if (type === Clutter.EventType.BUTTON_RELEASE && this._folderClick) {
+                const {dialog} = this._folderClick;
+                this._folderClick = null;
+                if (!dialog.visible)
+                    return Clutter.EVENT_PROPAGATE;
+
+                const [x, y] = event.get_coords();
+                const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+                if (!target || !dialog.contains(target)) {
+                    dialog.popdown();
+                    return Clutter.EVENT_STOP;
+                }
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
     }
 
     disable() {
+        if (this._folderClickId) {
+            global.stage.disconnect(this._folderClickId);
+            this._folderClickId = null;
+        }
+        this._folderClick = null;
         this._icon?.destroy();
         this._icon = null;
         this._hidden?.forEach(c => c.show());

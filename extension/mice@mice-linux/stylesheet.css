@@ -14,3 +14,16 @@
 .overview-tile:hover, .overview-tile:focus { background-color: rgba(0, 0, 0, 0.06); }
 .overview-tile StLabel { color: #1d1d1f; }
 .search-entry { border: 1px solid #dcdcda; }
+
+/* App folders: translucent warm white, with readable labels. */
+.app-folder-dialog {
+    color: #1d1d1f;
+    background-color: rgba(248, 247, 244, 0.84);
+    border: 1px solid rgba(29, 29, 31, 0.10);
+    box-shadow: 0 16px 40px rgba(29, 29, 31, 0.16);
+}
+.app-folder-dialog .folder-name-label,
+.app-folder-dialog .folder-name-entry,
+.app-folder-dialog .overview-icon,
+.app-folder-dialog .overview-icon StLabel { color: #1d1d1f; }
+.app-folder-dialog .folder-name-entry { background-color: rgba(255, 255, 255, 0.62); }
