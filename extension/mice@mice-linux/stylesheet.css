@@ -35,3 +35,66 @@
 .app-folder-dialog .overview-icon,
 .app-folder-dialog .overview-icon StLabel { color: #1d1d1f; }
 .app-folder-dialog .folder-name-entry { background-color: rgba(255, 255, 255, 0.62); }
+
+/* Keep folder contents and both page controls visually balanced. */
+.app-folder-dialog .icon-grid {
+    column-spacing: 24px;
+    row-spacing: 18px;
+}
+.app-folder-dialog .page-indicators {
+    spacing: 8px;
+    margin-left: 0;
+    margin-right: 0;
+}
+.app-folder-dialog .page-indicator {
+    padding: 6px 8px 0;
+    background-color: transparent;
+    border: none;
+}
+.app-folder-dialog .page-indicator .page-indicator-icon {
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    background-color: rgba(91, 105, 120, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+.app-folder-dialog .page-indicator:checked .page-indicator-icon {
+    background-color: #77899b;
+}
+.app-folder-dialog .page-navigation-arrow { margin: 0 8px; }
+.app-folder-dialog .page-navigation-arrow > StIcon {
+    margin: 6px;
+    padding: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    color: #687888;
+    background-color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(111, 119, 130, 0.3);
+    box-shadow: 0 2px 7px rgba(29, 29, 31, 0.1);
+}
+.app-folder-dialog .page-navigation-arrow:hover > StIcon {
+    color: #46586b;
+    background-color: rgba(255, 255, 255, 0.96);
+}
+.app-folder-dialog .page-navigation-arrow:active > StIcon {
+    background-color: rgba(226, 233, 239, 0.98);
+}
+.app-folder-dialog .page-navigation-hint { color: #687888; }
+
+/* Restore the round hover/press feedback around app and folder icons. */
+.app-well-app .overview-icon,
+.app-folder-dialog .overview-icon {
+    border-radius: 24px;
+    transition-duration: 140ms;
+}
+.app-well-app:hover .overview-icon,
+.app-well-app:focus .overview-icon,
+.app-well-app:active .overview-icon,
+.app-folder-dialog .overview-icon:hover,
+.app-folder-dialog .overview-icon:focus,
+.app-folder-dialog .overview-icon:active {
+    background-color: rgba(255, 255, 255, 0.58);
+    box-shadow: inset 0 0 0 1px rgba(117, 129, 141, 0.2);
+    border-radius: 50%;
+}
