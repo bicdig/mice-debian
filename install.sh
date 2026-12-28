@@ -46,6 +46,7 @@ cp -r extension/mice@mice-linux "$SHARE/gnome-shell/extensions/"
 cp gtk/gtk.css "$CFG/gtk-4.0/gtk.css"
 cp gtk/gtk3.css "$CFG/gtk-3.0/gtk.css"
 python3 tools/app_icons.py apply
+python3 tools/user_dirs.py apply
 INTELLIHIDE=true; [ "$DOCK" = hide ] && INTELLIHIDE=false
 sed -e "s|@SHARE@|$SHARE|g" -e "s|@INTELLIHIDE@|$INTELLIHIDE|g" config/mice.dconf | dconf load /
 python3 - <<'PY'

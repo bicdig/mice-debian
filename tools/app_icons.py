@@ -40,8 +40,10 @@ def original_icon_svg(path):
     return ( '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">'
       '<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%">'
       '<feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#514d58" flood-opacity=".18"/>'
-      '</filter></defs><rect x="7" y="7" width="86" height="86" rx="25" fill="#fffdf9" '
-      'stroke="#e6e1da" stroke-width="1.3" filter="url(#s)"/>'
+      '</filter></defs><path d="M29 7.5Q50 5.5 71 7.5Q92 9 92.5 29Q94.5 50 92.5 71Q91 92 71 92.5Q50 94 29 92.5Q8 91 7.5 71Q6 50 7.5 29Q9 8 29 7.5Z" '
+      'fill="#fffdf9" stroke="#827b73" stroke-width="1.2" filter="url(#s)"/>'
+      '<path d="M18 35Q17 20 31 17M68 17Q82 17 83 31M83 68Q82 82 69 83M31 83Q18 82 17 68" '
+      'fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'
       f'<image x="18" y="18" width="64" height="64" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,{encoded}"/>'
       '</svg>')
 

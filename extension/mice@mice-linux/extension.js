@@ -17,6 +17,18 @@ function findOpenFolderDialog(actor) {
     return null;
 }
 
+function findFolderSurface(actor) {
+    if (actor.has_style_class_name?.('app-folder-dialog') && actor.visible)
+        return actor;
+
+    for (const child of actor.get_children?.() ?? []) {
+        const surface = findFolderSurface(child);
+        if (surface)
+            return surface;
+    }
+    return null;
+}
+
 export default class MiceExtension extends Extension {
     enable() {
         const activities = Main.panel.statusArea.activities;
@@ -48,8 +60,9 @@ export default class MiceExtension extends Extension {
 
                 const [x, y] = event.get_coords();
                 const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
-                if (!target || !dialog.contains(target))
-                    this._folderClick = {dialog, x, y};
+                const surface = findFolderSurface(dialog);
+                if (surface && (!target || !surface.contains(target)))
+                    this._folderClick = {dialog, surface, x, y};
             } else if (type === Clutter.EventType.MOTION && this._folderClick) {
                 const [x, y] = event.get_coords();
                 const dx = x - this._folderClick.x;
@@ -57,14 +70,14 @@ export default class MiceExtension extends Extension {
                 if (dx * dx + dy * dy > 144)
                     this._folderClick = null;
             } else if (type === Clutter.EventType.BUTTON_RELEASE && this._folderClick) {
-                const {dialog} = this._folderClick;
+                const {dialog, surface} = this._folderClick;
                 this._folderClick = null;
                 if (!dialog.visible)
                     return Clutter.EVENT_PROPAGATE;
 
                 const [x, y] = event.get_coords();
                 const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
-                if (!target || !dialog.contains(target)) {
+                if (!target || !surface?.contains(target)) {
                     dialog.popdown();
                     return Clutter.EVENT_STOP;
                 }
