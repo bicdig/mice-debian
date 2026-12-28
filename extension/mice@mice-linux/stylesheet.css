@@ -77,6 +77,12 @@
     color: #46586b;
     background-color: rgba(255, 255, 255, 0.96);
 }
+.app-folder-dialog .page-navigation-arrow:insensitive,
+.app-folder-dialog .page-navigation-arrow:insensitive > StIcon {
+    opacity: 1;
+    color: #687888;
+    background-color: rgba(255, 255, 255, 0.78);
+}
 .app-folder-dialog .page-navigation-arrow:active > StIcon {
     background-color: rgba(226, 233, 239, 0.98);
 }
