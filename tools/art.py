@@ -1,4 +1,5 @@
 """Mice 软陶图标：有厚度的彩色图形，衬一块形状各异的白底。"""
+import hashlib
 def R(x,y,w,h,r): return f'M{x+r} {y}H{x+w-r}Q{x+w} {y} {x+w} {y+r}V{y+h-r}Q{x+w} {y+h} {x+w-r} {y+h}H{x+r}Q{x} {y+h} {x} {y+h-r}V{y+r}Q{x} {y} {x+r} {y}Z'
 def C(x,y,r): return f'M{x-r} {y}a{r} {r} 0 1 0 {2*r} 0a{r} {r} 0 1 0 {-2*r} 0Z'
 SHAPES=[C(50,50,46), R(5,10,90,80,40),
@@ -42,19 +43,54 @@ MATCH=[(('nautilus','nemo'),'files'),(('firefox','chrom','epiphany','browser','e
  (('totem','videos','vlc'),'video'),(('writer',),'writer'),(('libreoffice-calc',),'calc'),(('impress',),'impress'),(('draw','gimp','inkscape','paint'),'draw'),
  (('evince','papers','document','libreoffice'),'document'),(('yelp','help'),'help'),(('clocks',),'clock'),(('monitor','sysprof','power-statistics'),'monitor'),
  (('nm-connection','network','remmina'),'network'),(('language',),'language')]
-def fallback(ident):
-    """没有专属图形的应用：彩色软陶圆块加首字母。"""
-    name=ident.removesuffix('.desktop').split('.')[-1].split('_')[-1]
-    ch=next((c for c in name.upper() if c.isalnum()),'M')
-    n=sum(map(ord,ident)); col=[RED,ORG,GRN,BLU,PUR,DRK][n%6]
-    return (n%6,[(R(23,23,54,54,[18,27,12][n%3]),col),('TEXT:'+ch,'#ffffff')])
-def match(ident):
+def fallback(ident, salt=0):
+    """Unknown apps get a deterministic, letter-free geometric illustration."""
+    digest=hashlib.blake2b(f'{ident}\0{salt}'.encode(),digest_size=16).digest()
+    palette=[RED,ORG,GRN,BLU,PUR,DRK]
+    a,b,c=(palette[digest[i]%len(palette)] for i in (1,2,3))
+    motifs=[
+      [(C(50,50,25),a),(C(50,50,12),b),(C(50,50,4),c)],
+      [(R(27,28,46,44,8),a),(R(36,37,28,26,5),WHT),(R(42,43,16,14,3),b)],
+      [('M50 22L77 70H23Z',a),(C(50,56,8),b),(R(46,65,8,5,2),c)],
+      [(R(26,30,48,12,5),a),(R(31,46,38,12,5),b),(R(36,62,28,10,5),c)],
+      [(C(37,40,13),a),(C(63,40,13),b),(C(50,63,13),c)],
+      [('M25 58Q36 34 50 52T75 46',a,7),('M25 68Q36 44 50 62T75 56',b,5),(C(50,37,7),c)],
+      [('M50 22L58 42L79 43L63 57L68 78L50 67L32 78L37 57L21 43L42 42Z',a),(C(50,51,8),b)],
+      [(R(28,29,44,42,10),a),('M50 36V64M36 50H64',WHT,6),(C(50,50,5),b)],
+      [('M29 35H71V65H29Z',a),('M39 44L50 55L61 44',WHT,5),(C(50,63,5),b)],
+      [('M28 61L40 39L52 58L61 45L73 64Z',a),(C(39,34,5),b),(C(65,35,5),c)],
+      [(R(29,28,42,44,9),a),(C(42,43,7),WHT),(C(58,43,7),WHT),('M39 59Q50 68 61 59',b,4)],
+      [('M31 34L50 24L69 34V59L50 73L31 59Z',a),('M31 34L50 46L69 34M50 46V72',WHT,4),(C(50,48,6),b)],
+    ]
+    return digest[0]%len(SHAPES),motifs[digest[4]%len(motifs)]
+
+def match(ident, salt=0):
     low=ident.lower()
-    return next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None) or fallback(ident)
+    return next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None) or fallback(ident,salt)
+
+def identity_badge(ident,salt=0):
+    """A small graphic signature distinguishes apps sharing a category motif."""
+    d=hashlib.blake2b(f'{ident}\0badge\0{salt}'.encode(),digest_size=8).digest()
+    colors=[RED,ORG,GRN,BLU,PUR,DRK]
+    color=colors[d[0]%len(colors)]
+    mark=d[1]%8
+    x,y=76,76
+    body=f'<path d="{C(x,y,15)}" fill="#fffdf9" stroke="{DRK}" stroke-width="2.5"/>'
+    if mark==0: body+=f'<path d="M{x} 67V85M67 {y}H85" stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
+    elif mark==1: body+=f'<path d="M68 81L76 67L84 81Z" fill="{color}" stroke="{DRK}" stroke-width="1.8"/>'
+    elif mark==2: body+=f'<circle cx="71" cy="76" r="4" fill="{color}"/><circle cx="81" cy="76" r="4" fill="{colors[d[2]%len(colors)]}"/>'
+    elif mark==3: body+=f'<path d="M68 76Q72 68 76 76T84 76" fill="none" stroke="{color}" stroke-width="3.5" stroke-linecap="round"/>'
+    elif mark==4: body+=f'<path d="M70 70H82V82H70Z" fill="{color}" stroke="{DRK}" stroke-width="1.8"/><circle cx="76" cy="76" r="2.5" fill="#fffdf9"/>'
+    elif mark==5: body+=f'<path d="M70 72H82M70 76H82M70 80H82" stroke="{color}" stroke-width="2.5" stroke-linecap="round"/>'
+    elif mark==6: body+=f'<path d="M76 68L78 74L84 76L78 78L76 84L74 78L68 76L74 74Z" fill="{color}" stroke="{DRK}" stroke-width="1.5"/>'
+    else: body+=f'<path d="M71 82V70L82 67V79" fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/><circle cx="69" cy="82" r="3" fill="{color}"/>'
+    # Two tiny colored rivets add more combinations while keeping the same clay style.
+    body+=f'<circle cx="66" cy="66" r="2.6" fill="{colors[d[3]%len(colors)]}" stroke="{DRK}" stroke-width="1"/><circle cx="86" cy="86" r="2.6" fill="{colors[d[4]%len(colors)]}" stroke="{DRK}" stroke-width="1"/>'
+    return body
 def _mix(c,t,a):
     x=[int(c[i:i+2],16) for i in (1,3,5)]; y=[int(t[i:i+2],16) for i in (1,3,5)]
     return '#%02x%02x%02x'%tuple(round(p+(q-p)*a) for p,q in zip(x,y))
-def tile(art):
+def tile(art, ident=None, salt=0):
     shape,parts=art
     box='filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"'
     defs=(f'<filter id="sh" {box}><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-opacity=".22"/></filter>'
@@ -71,5 +107,7 @@ def tile(art):
             body+=f'<path d="{p}" fill="none" stroke="{c}" stroke-width="{part[2]}" stroke-linecap="round" stroke-linejoin="round" filter="url(#clay)"/>'
         else:
             body+=f'<path d="{p}" fill="{c}" stroke="{c}" stroke-width="2" stroke-linejoin="round" filter="url(#clay)"/>'
+    if ident is not None:
+        body+=identity_badge(ident,salt)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100"><defs>{defs}</defs>'
       f'<path d="{SHAPES[shape]}" fill="#ffffff" filter="url(#sh)"/><g transform="translate(50 50) scale(.93) translate(-50 -51)">{body}</g></svg>')

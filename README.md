@@ -48,7 +48,7 @@
 ## 常见问题
 - **顶栏或 Dock 没变化**：注销重登；再运行 `gnome-extensions list --enabled`，应包含 mice、dash-to-dock、blur-my-shell、hidetopbar 四项。
 - **扩展报错**：`journalctl --user -b | grep -i "JS ERROR"`，把输出发给我。
-- **图标没换**：第一版只覆盖常用系统应用和文件夹，第三方软件保留原图标。
+- **图标没换**：安装会为可显示的应用创建独立 Mice 图标；无法读取启动文件的应用会保留原图标。
 - **改颜色或图标**：编辑 `tools/build_assets.py`，运行 `sudo apt install librsvg2-bin && python3 tools/build_assets.py`，再重新安装。
 
 ## 测试情况
