@@ -1,0 +1,6 @@
+/* Mice: 浅灰侧栏 + 雾蓝强调色 */
+@define-color accent_bg_color #7895ae;
+@define-color accent_color #557690;
+@define-color sidebar_bg_color #f4f4f3;
+@define-color secondary_sidebar_bg_color #f4f4f3;
+window { --sidebar-bg-color: #f4f4f3; --accent-bg-color: #7895ae; }

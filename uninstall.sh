@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 恢复安装 Mice 之前的设置
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mice"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+[ -f "$STATE/backup.dconf" ] || { echo "没有找到备份，未做任何改动。"; exit 1; }
+# 先清掉本脚本写过的键，再载入备份
+python3 - <<'PY'
+import subprocess
+section = ''
+for line in open('config/mice.dconf'):
+    line = line.strip()
+    if line.startswith('['): section = line[1:-1]
+    elif '=' in line: subprocess.run(['dconf','reset',f'/{section}/{line.split("=")[0]}'], check=True)
+for k in ('enabled-extensions','disabled-extensions','disable-user-extensions'):
+    subprocess.run(['dconf','reset','/org/gnome/shell/'+k], check=True)
+PY
+dconf load /org/gnome/ < "$STATE/backup.dconf"
+rm -rf "$SHARE/icons/Mice" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions/mice@mice-linux"
+if [ -f "$STATE/gtk.css.bak" ]; then cp "$STATE/gtk.css.bak" "$CFG/gtk-4.0/gtk.css"; else rm -f "$CFG/gtk-4.0/gtk.css"; fi
+rm -rf "$STATE"
+echo "已恢复。注销后重新登录生效。（apt 安装的软件包保留未删）"

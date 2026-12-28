@@ -1,0 +1,6 @@
+#panel { background-color: rgba(248, 247, 244, 0.62); height: 30px; }
+#panel .panel-button, #panel .panel-button StLabel, #panel .panel-button StIcon { color: #1d1d1f; }
+#panel .panel-button { font-weight: 500; }
+.mice-logo { icon-size: 22px; }
+#overviewGroup .app-well-app .overview-icon { border-radius: 24px; }
+#dashtodockContainer .show-apps .overview-icon, #dashtodockContainer .show-apps StIcon { color: #3a3c42; }
