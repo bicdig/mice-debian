@@ -4,6 +4,8 @@
 
 ![桌面](docs/desktop.png)
 
+**Ubuntu 24.04 用户**：安装命令改为 `bash ubuntu.sh`。更新已装版本：`git pull && bash ubuntu.sh`，然后注销重登。
+
 ## 一、准备 Debian
 安装 Debian 13 时桌面选 **GNOME**。建议先用虚拟机（开启 3D 加速，磨砂效果依赖它），并做一个快照。
 当前用户需要有 sudo 权限。如果安装系统时设置过 root 密码，普通用户默认没有 sudo：

@@ -1,5 +1,7 @@
 [org/gnome/desktop/interface]
 icon-theme='Mice'
+gtk-theme='Adwaita'
+cursor-theme='Adwaita'
 color-scheme='prefer-light'
 
 [org/gnome/desktop/background]
@@ -27,7 +29,7 @@ apply-custom-theme=false
 custom-background-color=true
 background-color='#f8f7f4'
 transparency-mode='FIXED'
-background-opacity=0.45
+background-opacity=0.25
 running-indicator-style='DOTS'
 show-mounts=false
 show-trash=true

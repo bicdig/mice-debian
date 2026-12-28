@@ -10,7 +10,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 if [ "${1:-}" != --skip-apt ]; then
   # 某个第三方软件源出错时不中断
   sudo apt-get update || true
-  sudo apt-get install -y git gnome-shell-extension-ubuntu-dock gnome-sushi dconf-cli librsvg2-common libglib2.0-bin fonts-noto-cjk
+  sudo apt-get install -y git gnome-shell-extension-ubuntu-dock gnome-sushi dconf-cli librsvg2-common librsvg2-bin python3-gi gir1.2-gtk-3.0 libglib2.0-bin fonts-noto-cjk
 else
   shift
 fi

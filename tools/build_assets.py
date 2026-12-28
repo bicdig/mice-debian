@@ -87,6 +87,6 @@ Context=Places
 ''')
 (ROOT/'extension/mice@mice-linux/mouse.svg').write_text(svg(mouse(w=7),px=(64,64)))
 wall=('<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ec"/><stop offset="1" stop-color="#f1efea"/></linearGradient></defs>'
- '<rect width="1920" height="1200" fill="url(#g)"/><g transform="translate(610 250) scale(7)" opacity=".10">'+mouse('#3a3c42',4)+'</g>')
+ '<rect width="1920" height="1200" fill="url(#g)"/><filter id="s" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="35"/></filter><g filter="url(#s)" opacity=".75"><circle cx="760" cy="1150" r="150" fill="#8faabd"/><circle cx="1150" cy="1180" r="130" fill="#c9b4a8"/><circle cx="1500" cy="40" r="180" fill="#a9bfd1"/><circle cx="250" cy="20" r="130" fill="#d5c3b4"/></g><g transform="translate(610 250) scale(7)" opacity=".10">'+mouse('#3a3c42',4)+'</g>')
 render(svg(wall,1920,1200,(2880,1800)),ROOT/'assets/mice-wallpaper.png')
 print('assets ok')

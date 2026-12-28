@@ -18,6 +18,8 @@ for k in ('enabled-extensions','disabled-extensions','disable-user-extensions'):
     subprocess.run(['dconf','reset','/org/gnome/shell/'+k], check=True)
 PY
 dconf load /org/gnome/ < "$STATE/backup.dconf"
+python3 tools/app_icons.py restore
+if [ -f "$STATE/gtk3.css.bak" ]; then cp "$STATE/gtk3.css.bak" "$CFG/gtk-3.0/gtk.css"; elif [ -f "$STATE/gtk3.done" ]; then rm -f "$CFG/gtk-3.0/gtk.css"; fi
 rm -rf "$SHARE/icons/Mice" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions/mice@mice-linux"
 if [ -f "$STATE/gtk.css.bak" ]; then cp "$STATE/gtk.css.bak" "$CFG/gtk-4.0/gtk.css"; else rm -f "$CFG/gtk-4.0/gtk.css"; fi
 rm -rf "$STATE"

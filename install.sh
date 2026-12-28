@@ -18,22 +18,27 @@ fi
 if [ "$SKIP_APT" = 0 ]; then
   sudo apt-get update
   sudo apt-get install -y gnome-shell-extension-dashtodock gnome-shell-extension-blur-my-shell \
-    gnome-shell-extension-autohidetopbar gnome-sushi dconf-cli librsvg2-common fonts-noto-cjk
+    gnome-shell-extension-autohidetopbar gnome-sushi dconf-cli librsvg2-common librsvg2-bin python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
 fi
 SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-mkdir -p "$STATE" "$SHARE/icons" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions" "$CFG/gtk-4.0"
+mkdir -p "$CFG/gtk-3.0" "$STATE" "$SHARE/icons" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions" "$CFG/gtk-4.0"
 # 只在第一次安装时备份，重复运行不会覆盖原始设置
 if [ ! -f "$STATE/backup.dconf" ]; then
   dconf dump /org/gnome/ > "$STATE/backup.dconf"
   [ -f "$CFG/gtk-4.0/gtk.css" ] && cp "$CFG/gtk-4.0/gtk.css" "$STATE/gtk.css.bak"
 fi
+# 升级安装时单独备份 GTK3 样式
+[ -f "$STATE/gtk3.done" ] || { [ -f "$CFG/gtk-3.0/gtk.css" ] && cp "$CFG/gtk-3.0/gtk.css" "$STATE/gtk3.css.bak"; touch "$STATE/gtk3.done"; }
+python3 tools/app_icons.py restore
 rm -rf "$SHARE/icons/Mice" "$SHARE/gnome-shell/extensions/mice@mice-linux"
 cp -r assets/icons/Mice "$SHARE/icons/"
 cp assets/mice-wallpaper.png "$SHARE/backgrounds/mice/"
 cp -r extension/mice@mice-linux "$SHARE/gnome-shell/extensions/"
 cp gtk/gtk.css "$CFG/gtk-4.0/gtk.css"
+cp gtk/gtk3.css "$CFG/gtk-3.0/gtk.css"
+python3 tools/app_icons.py apply
 INTELLIHIDE=true; [ "$DOCK" = hide ] && INTELLIHIDE=false
 sed -e "s|@SHARE@|$SHARE|g" -e "s|@INTELLIHIDE@|$INTELLIHIDE|g" config/mice.dconf | dconf load /
 python3 - <<'PY'

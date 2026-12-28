@@ -1,6 +1,11 @@
-/* Mice: 浅灰侧栏 + 雾蓝强调色 */
+/* Mice: 浅灰侧栏 + 红黄绿窗口按钮 (GTK4) */
 @define-color accent_bg_color #7895ae;
 @define-color accent_color #557690;
 @define-color sidebar_bg_color #f4f4f3;
-@define-color secondary_sidebar_bg_color #f4f4f3;
 window { --sidebar-bg-color: #f4f4f3; --accent-bg-color: #7895ae; }
+windowcontrols > button { min-width: 14px; min-height: 14px; padding: 0 3px; background: none; box-shadow: none; }
+windowcontrols > button > image { min-width: 14px; min-height: 14px; padding: 0; margin: 0; border-radius: 99px; color: transparent; -gtk-icon-size: 10px; }
+windowcontrols > button.close > image { background: #ff5f57; }
+windowcontrols > button.minimize > image { background: #febc2e; }
+windowcontrols > button.maximize > image { background: #28c840; }
+windowcontrols > button:hover > image { color: rgba(0,0,0,.6); }
