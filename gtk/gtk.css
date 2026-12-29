@@ -15,3 +15,13 @@ windowcontrols > button:hover > image { color: rgba(0,0,0,.6); }
 @define-color headerbar_backdrop_color #ffffff;
 @define-color headerbar_fg_color #1d1d1f;
 headerbar, .top-bar { background: #ffffff; box-shadow: none; color: #1d1d1f; }
+
+/* ===== 设置等系统应用：纯白内容区、浅灰侧栏、雾蓝控件 ===== */
+@define-color view_bg_color #ffffff;
+@define-color card_bg_color #f7f7f6;
+@define-color popover_bg_color #ffffff;
+@define-color dialog_bg_color #ffffff;
+switch:checked, check:checked, radio:checked { background-color: #7895ae; color: #ffffff; }
+scale highlight, progressbar progress { background-color: #7895ae; }
+.navigation-sidebar row { border-radius: 8px; }
+.navigation-sidebar row:selected { background-color: #dfe7ee; color: #1d1d1f; }

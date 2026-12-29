@@ -14,3 +14,22 @@
 .overview-tile:hover, .overview-tile:focus { background-color: rgba(0, 0, 0, 0.06); }
 .overview-tile StLabel { color: #1d1d1f; }
 .search-entry { border: 1px solid #dcdcda; }
+
+/* ===== 右上角面板、日历、通知、弹窗：浅色主题 ===== */
+.popup-menu-content, .quick-settings, .candidate-popup-content { background-color: rgba(250, 250, 249, 0.97); color: #1d1d1f; border: 1px solid #e0e0de; }
+.popup-menu-item, .popup-sub-menu, .popup-menu-content StLabel, .popup-menu-content StIcon { color: #1d1d1f; }
+.popup-sub-menu { background-color: #f0f0ee; }
+.popup-menu-item:hover, .popup-menu-item:focus { background-color: rgba(0, 0, 0, 0.06); }
+.quick-settings .icon-button, .quick-settings .button, .quick-settings .quick-toggle, .quick-settings .quick-toggle-menu-button { background-color: #ebecee; color: #1d1d1f; }
+.quick-settings .quick-toggle:checked, .quick-settings .quick-toggle-menu-button:checked, .quick-settings .quick-toggle:checked StLabel, .quick-settings .quick-toggle:checked StIcon { background-color: #7895ae; color: #ffffff; }
+.quick-toggle-menu { background-color: #f4f4f3; color: #1d1d1f; }
+.quick-toggle-menu .header .title, .quick-toggle-menu .header .subtitle { color: #1d1d1f; }
+.slider { -barlevel-background-color: #d9dcdf; -barlevel-active-background-color: #7895ae; color: #ffffff; }
+.calendar, .datemenu-today-button, .events-button, .world-clocks-button, .weather-button { background-color: #f4f4f3; color: #1d1d1f; }
+.calendar .calendar-day, .calendar-month-label, .calendar-day-heading, .datemenu-today-button StLabel { color: #1d1d1f; }
+.calendar .calendar-today { background-color: #7895ae; color: #ffffff; }
+.message, .notification-banner { background-color: #ffffff; color: #1d1d1f; border: 1px solid #e3e3e1; }
+.message StLabel, .message StIcon, .message-list-placeholder { color: #1d1d1f; }
+.modal-dialog, .osd-window, .switcher-list { background-color: rgba(250, 250, 249, 0.97); color: #1d1d1f; }
+.modal-dialog StLabel, .switcher-list StLabel, .osd-window StIcon { color: #1d1d1f; }
+.modal-dialog-linked-button { background-color: #ebecee; color: #1d1d1f; }
