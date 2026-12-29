@@ -7,7 +7,7 @@ import json, os, pathlib, re, shutil, subprocess, sys, tempfile
 import gi
 from gi.repository import Gio
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from art import match, tile
+from art import assign, tile
 
 HOME = pathlib.Path.home()
 DATA = pathlib.Path(os.environ.get('XDG_DATA_HOME') or HOME/'.local/share')
@@ -15,24 +15,25 @@ STATE = pathlib.Path(os.environ.get('XDG_STATE_HOME') or HOME/'.local/state')/'m
 APPS = DATA/'applications'; ICONS = DATA/'icons/Mice/256x256/apps'
 MANIFEST = STATE/'apps.json'
 
-def render(ident, name):
+def render(art, name):
     with tempfile.NamedTemporaryFile('w', suffix='.svg') as t:
-        t.write(tile(match(ident))); t.flush()
+        t.write(tile(art)); t.flush()
         subprocess.run(['rsvg-convert', t.name, '-o', str(ICONS/f'{name}.png')], check=True)
 
 def apply():
     restore()
     for d in (APPS, ICONS, STATE): d.mkdir(parents=True, exist_ok=True)
     made, count = {}, 0
-    for app in Gio.AppInfo.get_all():
+    apps = [a for a in Gio.AppInfo.get_all() if a.get_id() and a.should_show()]
+    arts = assign([a.get_id() for a in apps])
+    for app in apps:
         ident = app.get_id()
-        if not ident or not app.should_show(): continue
         src = app.get_filename(); icon = app.get_string('Icon') or ''
         count += 1
         if icon and not os.path.isabs(icon):
-            render(ident, re.sub(r'\.(png|svg|xpm)$', '', icon)); continue
+            render(arts[ident], re.sub(r'\.(png|svg|xpm)$', '', icon)); continue
         name = 'mice-' + ident.removesuffix('.desktop')
-        render(ident, name)
+        render(arts[ident], name)
         text = pathlib.Path(src).read_text(encoding='utf-8')
         head = text.index('[Desktop Entry]'); end = text.find('\n[', head)
         end = len(text) if end < 0 else end
