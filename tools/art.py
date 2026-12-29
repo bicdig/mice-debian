@@ -1,5 +1,4 @@
 """Mice 软陶图标：有厚度的彩色图形，衬一块形状各异的白底。"""
-import hashlib
 def R(x,y,w,h,r): return f'M{x+r} {y}H{x+w-r}Q{x+w} {y} {x+w} {y+r}V{y+h-r}Q{x+w} {y+h} {x+w-r} {y+h}H{x+r}Q{x} {y+h} {x} {y+h-r}V{y+r}Q{x} {y} {x+r} {y}Z'
 def C(x,y,r): return f'M{x-r} {y}a{r} {r} 0 1 0 {2*r} 0a{r} {r} 0 1 0 {-2*r} 0Z'
 SHAPES=[C(50,50,46), R(5,10,90,80,40),
@@ -34,70 +33,24 @@ ART={
 'draw':(2,[(C(40,40,17),RED),(C(62,44,17),YEL),(C(49,62,17),BLU)]),
 'network':(1,[('M24 44Q50 20 76 44',BLU,8),('M35 56Q50 42 65 56',BLU,8),(C(50,69,8),DRK)]),
 'language':(2,[(R(19,24,48,38,12),PUR),(R(39,44,42,34,12),BLU),('M50 68l10-18l10 18M54 62h12',WHT,4),('M28 36h24M40 31v5M30 52q16-4 18-16',WHT,4)]),
-'code':(3,[(R(18,24,64,52,9),DRK),('M31 39L42 50L31 61',GRN,6),('M50 61H68',WHT,5),(C(70,34,4),YEL)]),
-'startup':(2,[(R(22,25,56,50,8),BLU),(R(29,32,42,35,5),WHT),('M45 39L61 50L45 61Z',GRN),(R(38,68,24,5,2),ORG)]),
-'scan':(4,[(R(29,19,42,61,5),WHT),('M37 31H63M37 40H57M37 49H63',PAL,3),('M24 37V27Q24 23 28 23H38M76 37V27Q76 23 72 23H62M24 62V72Q24 76 28 76H38M76 62V72Q76 76 72 76H62',BLU,4)]),
-'drivers':(5,[(R(27,27,46,46,10),BLU),(GEAR,YEL),('M45 50H55M50 45V55',DRK,4)]),
-'power':(1,[(R(19,27,62,47,8),DRK),(R(25,34,50,33,5),'#fff2b8'),('M31 54H39L44 42L51 62L57 49L62 54H69',GRN,4),(C(50,75,4),YEL)]),
-'game':(0,[(R(19,33,62,39,17),PUR),('M35 44V61M27 52H43',WHT,5),(C(62,48,4),YEL),(C(70,58,4),GRN)]),
-'tools':(5,[(GEAR,GRY),(C(50,53,17),'#dde1e7'),(C(50,53,8),'#69707d'),('M61 60L75 74',ORG,6)]),
 }
 # (关键字, 图形名)，按顺序匹配应用 ID
-MATCH=[(('nautilus','nemo'),'files'),(('firefox','chrom','epiphany','browser','edge'),'browser'),(('terminal','ptyxis','console','byobu'),'terminal'),
+MATCH=[(('nautilus','nemo'),'files'),(('firefox','chrom','epiphany','browser','edge'),'browser'),(('terminal','ptyxis','console'),'terminal'),
  (('thunderbird','evolution','geary','mail'),'mail'),(('rhythmbox','music'),'music'),(('loupe','eog','shotwell','photos','image'),'photos'),
- (('gnome.settings','control-center'),'settings'),(('startup','gnome-session-properties'),'startup'),(('simple-scan','scanner'),'scan'),
- (('additional-drivers','software-properties-drivers','driver-manager','jockey'),'drivers'),(('software-properties','update','upgrade'),'update'),(('software','snap-store','app-center'),'store'),
- (('idle','thonny','geany','vscodium','code-oss'),'code'),(('powerstats','energy-statistics','power-statistics'),'power'),
+ (('gnome.settings','control-center'),'settings'),(('software-properties','update','upgrade'),'update'),(('software','snap-store','app-center'),'store'),
  (('calendar',),'calendar'),(('texteditor','gedit','text-editor'),'notes'),(('calculator',),'calculator'),(('snapshot','cheese','camera'),'camera'),
  (('totem','videos','vlc'),'video'),(('writer',),'writer'),(('libreoffice-calc',),'calc'),(('impress',),'impress'),(('draw','gimp','inkscape','paint'),'draw'),
  (('evince','papers','document','libreoffice'),'document'),(('yelp','help'),'help'),(('clocks',),'clock'),(('monitor','sysprof','power-statistics'),'monitor'),
  (('nm-connection','network','remmina'),'network'),(('language',),'language')]
-def fallback(ident, salt=0):
-    """Unknown apps get a deterministic, letter-free geometric illustration."""
-    digest=hashlib.blake2b(f'{ident}\0{salt}'.encode(),digest_size=16).digest()
-    palette=[RED,ORG,GRN,BLU,PUR,DRK]
-    a,b,c=(palette[digest[i]%len(palette)] for i in (1,2,3))
-    motifs=[
-      [(C(50,50,25),a),(C(50,50,12),b),(C(50,50,4),c)],
-      [(R(27,28,46,44,8),a),(R(36,37,28,26,5),WHT),(R(42,43,16,14,3),b)],
-      [('M50 22L77 70H23Z',a),(C(50,56,8),b),(R(46,65,8,5,2),c)],
-      [(R(26,30,48,12,5),a),(R(31,46,38,12,5),b),(R(36,62,28,10,5),c)],
-      [(C(37,40,13),a),(C(63,40,13),b),(C(50,63,13),c)],
-      [('M25 58Q36 34 50 52T75 46',a,7),('M25 68Q36 44 50 62T75 56',b,5),(C(50,37,7),c)],
-      [('M50 22L58 42L79 43L63 57L68 78L50 67L32 78L37 57L21 43L42 42Z',a),(C(50,51,8),b)],
-      [(R(28,29,44,42,10),a),('M50 36V64M36 50H64',WHT,6),(C(50,50,5),b)],
-      [('M29 35H71V65H29Z',a),('M39 44L50 55L61 44',WHT,5),(C(50,63,5),b)],
-      [('M28 61L40 39L52 58L61 45L73 64Z',a),(C(39,34,5),b),(C(65,35,5),c)],
-      [(R(29,28,42,44,9),a),(C(42,43,7),WHT),(C(58,43,7),WHT),('M39 59Q50 68 61 59',b,4)],
-      [('M31 34L50 24L69 34V59L50 73L31 59Z',a),('M31 34L50 46L69 34M50 46V72',WHT,4),(C(50,48,6),b)],
-    ]
-    return digest[0]%len(SHAPES),motifs[digest[4]%len(motifs)]
-
-def variant(art,ident,salt=0):
-    digest=hashlib.blake2b(f'{ident}\0variant\0{salt}'.encode(),digest_size=8).digest()
-    shape=(art[0]+digest[0])%len(SHAPES)
-    parts=[tuple(part) for part in art[1]]
-    palette=[RED,ORG,GRN,BLU,PUR,DRK]
-    choices=[i for i,part in enumerate(parts) if part[1] not in (WHT,'#fff','#ffffff')]
-    if choices:
-        index=choices[digest[1]%len(choices)]
-        part=parts[index]
-        color=palette[digest[2]%len(palette)]
-        parts[index]=(part[0],color,*part[2:])
-    return shape,parts
-
-def match(ident, salt=0, categories=''):
+def fallback(ident):
+    """没有专属图形的应用：彩色软陶圆块加首字母。"""
+    name=ident.removesuffix('.desktop').split('.')[-1].split('_')[-1]
+    ch=next((c for c in name.upper() if c.isalnum()),'M')
+    n=sum(map(ord,ident)); col=[RED,ORG,GRN,BLU,PUR,DRK][n%6]
+    return (n%6,[(R(23,23,54,54,[18,27,12][n%3]),col),('TEXT:'+ch,'#ffffff')])
+def match(ident):
     low=ident.lower()
-    art=next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None)
-    if art is None:
-        cats=set(categories.split(';'))
-        art=(ART['code'] if 'Development' in cats else ART['video'] if 'AudioVideo' in cats else
-             ART['document'] if 'Office' in cats else ART['photos'] if 'Graphics' in cats else
-             ART['network'] if 'Network' in cats else ART['game'] if 'Game' in cats else
-             ART['tools'] if 'Utility' in cats or 'System' in cats else None)
-    if art is None:
-        return fallback(ident,salt)
-    return art if salt==0 else variant(art,ident,salt)
+    return next((ART[a] for keys,a in MATCH if any(k in low for k in keys)), None) or fallback(ident)
 def _mix(c,t,a):
     x=[int(c[i:i+2],16) for i in (1,3,5)]; y=[int(t[i:i+2],16) for i in (1,3,5)]
     return '#%02x%02x%02x'%tuple(round(p+(q-p)*a) for p,q in zip(x,y))
@@ -112,7 +65,9 @@ def tile(art):
     body=''
     for part in parts:
         p,c=part[0],_mix(part[1],'#ffffff',.06)
-        if len(part)>2:
+        if p.startswith('TEXT:'):
+            body+=f'<text x="50" y="63" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="36" fill="{c}">{p[5:]}</text>'
+        elif len(part)>2:
             body+=f'<path d="{p}" fill="none" stroke="{c}" stroke-width="{part[2]}" stroke-linecap="round" stroke-linejoin="round" filter="url(#clay)"/>'
         else:
             body+=f'<path d="{p}" fill="{c}" stroke="{c}" stroke-width="2" stroke-linejoin="round" filter="url(#clay)"/>'

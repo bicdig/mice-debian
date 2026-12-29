@@ -52,4 +52,3 @@ if 'nemo.desktop' not in v: v.insert(0,'nemo.desktop')
 subprocess.run(['dconf','write',k,str(v)],check=True)
 PY
 fi
-python3 tools/dconf_state.py capture-applied
