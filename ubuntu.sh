@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Mice 桌面：Ubuntu 24.04 安装脚本。用普通用户运行，不要加 sudo。
+# Mice 桌面：Ubuntu 24.04 / 26.04 LTS 安装脚本。用普通用户运行，不要加 sudo。
 # 卸载同样用 uninstall.sh
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 [ "$(id -u)" -ne 0 ] || { echo "请用普通用户运行。"; exit 1; }
 [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] || { echo "请在桌面里打开终端运行。"; exit 1; }
 . /etc/os-release
-[ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] || { echo "这个脚本只用于 Ubuntu 24.04。"; exit 1; }
+[ "${ID:-}" = ubuntu ] || { echo "这个脚本只用于 Ubuntu 24.04 / 26.04 LTS。"; exit 1; }
+case "${VERSION_ID:-}" in
+  24.04) BLUR_TAG=v67; TOP_COMMIT=835f343cb00b3af9242ad6581413339c2ba24399 ;;
+  26.04) BLUR_TAG=v81; TOP_COMMIT=main ;;
+  *) echo "这个脚本只用于 Ubuntu 24.04 / 26.04 LTS（当前版本：${VERSION_ID:-未知}）。"; exit 1 ;;
+esac
 if [ "${1:-}" != --skip-apt ]; then
   # 某个第三方软件源出错时不中断
   sudo apt-get update || true
@@ -17,10 +22,10 @@ fi
 EXT="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
 mkdir -p "$EXT"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-# Ubuntu 仓库没有这两个扩展，从上游源码安装固定版本
-git clone -q --depth 1 --branch v67 https://github.com/aunetx/blur-my-shell "$TMP/blur"
+# 从上游安装与 GNOME Shell 版本匹配的扩展
+git clone -q --depth 1 --branch "$BLUR_TAG" https://github.com/aunetx/blur-my-shell "$TMP/blur"
 git clone -q https://github.com/tuxor1337/hidetopbar "$TMP/top"
-git -C "$TMP/top" checkout -q 835f343cb00b3af9242ad6581413339c2ba24399
+[ "$TOP_COMMIT" = main ] || git -C "$TMP/top" checkout -q "$TOP_COMMIT"
 B="$EXT/blur-my-shell@aunetx"; T="$EXT/hidetopbar@mathieu.bidon.ca"
 rm -rf "$B" "$T"
 cp -r "$TMP/blur/src" "$B"

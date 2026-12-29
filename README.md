@@ -4,7 +4,7 @@
 
 ![桌面](docs/desktop.png)
 
-**Ubuntu 24.04 用户**：安装命令改为 `bash ubuntu.sh`。更新已装版本：`git pull && bash ubuntu.sh`，然后注销重登。
+**Ubuntu 24.04 / 26.04 LTS 用户**：安装命令改为 `bash ubuntu.sh`。更新已装版本：`git pull && bash ubuntu.sh`，然后注销重登。
 
 ## 一、准备 Debian
 安装 Debian 13 时桌面选 **GNOME**。建议先用虚拟机（开启 3D 加速，磨砂效果依赖它），并做一个快照。
@@ -52,8 +52,8 @@
 - **改颜色或图标**：编辑 `tools/build_assets.py`，运行 `sudo apt install librsvg2-bin && python3 tools/build_assets.py`，再重新安装。
 
 ## 测试情况
-在无显示器的 Ubuntu 24.04 + GNOME 46 上实测，扩展用的是上游源码版本。**尚未在 Debian 13 / GNOME 48 实机上验证。**
-已验证：安装、卸载、Logo、壁纸、图标、Dock、应用网格、窗口最大化时隐藏顶栏和 Dock。
+在无显示器的 Ubuntu 24.04 + GNOME 46 上实测，扩展用的是上游源码版本。Ubuntu 26.04 使用 GNOME 50 对应的扩展版本；**尚未在 Debian 13 / GNOME 48 或 Ubuntu 26.04 / GNOME 50 实机上验证。**
+已验证：安装、卸载、Logo、壁纸、图标、Dock、应用网格、窗口最大化时隐藏顶栏和 Dock（Ubuntu 24.04）。
 未验证：apt 安装步骤、鼠标移到边缘唤出、触控板手势、空格预览。截图见 `docs/`。
 
 ## 与预览图的差别
