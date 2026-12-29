@@ -23,7 +23,9 @@ fi
 SHARE="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mice"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
-mkdir -p "$CFG/gtk-3.0" "$STATE" "$SHARE/icons" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions" "$CFG/gtk-4.0"
+APP_DIR="$SHARE/mice-desktop"
+APP_LAUNCHERS="$SHARE/applications"
+mkdir -p "$CFG/gtk-3.0" "$STATE" "$SHARE/icons" "$SHARE/backgrounds/mice" "$SHARE/gnome-shell/extensions" "$CFG/gtk-4.0" "$APP_DIR" "$APP_LAUNCHERS"
 # 只在第一次安装时备份，重复运行不会覆盖原始设置
 if [ ! -f "$STATE/backup.dconf" ]; then
   dconf dump /org/gnome/ > "$STATE/backup.dconf"
@@ -36,12 +38,29 @@ rm -rf "$SHARE/icons/Mice" "$SHARE/gnome-shell/extensions/mice@mice-linux"
 cp -r assets/icons/Mice "$SHARE/icons/"
 cp assets/mice-wallpaper.png "$SHARE/backgrounds/mice/"
 cp -r extension/mice@mice-linux "$SHARE/gnome-shell/extensions/"
+install -m755 tools/mice-control-center.py "$APP_DIR/control-center.py"
+install -m755 tools/mice-spotlight.py "$APP_DIR/spotlight.py"
+install -m644 login.sh "$APP_DIR/login.sh"
+cat > "$APP_LAUNCHERS/mice-desktop.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Mice 桌面个性化
+Comment=设置 Mice 桌面外观、目录和聚焦搜索
+Exec=python3 "$APP_DIR/control-center.py"
+Icon=org.gnome.Settings
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=true
+DESKTOP
+chmod 644 "$APP_LAUNCHERS/mice-desktop.desktop"
 cp gtk/gtk.css "$CFG/gtk-4.0/gtk.css"
 cp gtk/gtk3.css "$CFG/gtk-3.0/gtk.css"
 python3 tools/user_dirs.py apply
 python3 tools/app_icons.py apply
+python3 "$APP_DIR/control-center.py" --install-shortcut
 INTELLIHIDE=true; [ "$DOCK" = hide ] && INTELLIHIDE=false
 sed -e "s|@SHARE@|$SHARE|g" -e "s|@INTELLIHIDE@|$INTELLIHIDE|g" config/mice.dconf | dconf load /
+python3 "$APP_DIR/control-center.py" --apply-saved-settings
 python3 - <<'PY'
 import ast, subprocess
 def get(k):

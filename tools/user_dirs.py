@@ -3,6 +3,7 @@
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import sys
 from urllib.parse import unquote, urlparse
@@ -38,10 +39,20 @@ def backup_once():
 
 def chosen_dirs():
     use_chinese = os.environ.get('LANG', '').lower().startswith('zh')
+    configured = configured_dirs()
     result = []
     for key, chinese, english in DIRS:
         cn_path, en_path = HOME / chinese, HOME / english
-        if cn_path.is_dir():
+        saved = configured.get(key)
+        if saved and saved.is_dir() and saved != HOME:
+            path = saved
+            if path == cn_path:
+                label = chinese
+            elif path == en_path:
+                label = english
+            else:
+                label = chinese if use_chinese else english
+        elif cn_path.is_dir():
             path, label = cn_path, chinese
         elif en_path.is_dir():
             path, label = en_path, english
@@ -52,6 +63,30 @@ def chosen_dirs():
         path.mkdir(parents=True, exist_ok=True)
         result.append((key, path, label, chinese, english))
     return result
+
+def configured_dirs():
+    """Keep an existing valid XDG mapping when Mice is installed again."""
+    configured = {}
+    if not USER_DIRS.exists():
+        return configured
+    for line in USER_DIRS.read_text(encoding='utf-8').splitlines():
+        match = re.match(r'^\s*XDG_([A-Z_]+)_DIR=(.*)\s*$', line)
+        if not match:
+            continue
+        key, value = match.groups()
+        if key not in {entry[0] for entry in DIRS}:
+            continue
+        try:
+            raw = shlex.split(value)[0]
+        except (ValueError, IndexError):
+            continue
+        raw = os.path.expandvars(raw).replace('$HOME', str(HOME))
+        path = pathlib.Path(raw).expanduser()
+        if not path.is_absolute():
+            path = HOME / path
+        if path.is_dir():
+            configured[key] = path
+    return configured
 
 def write_user_dirs(entries):
     original = USER_DIRS.read_text(encoding='utf-8') if USER_DIRS.exists() else ''

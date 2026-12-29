@@ -28,6 +28,8 @@
 - `bash install.sh`：Dock 被窗口挡住时隐藏（默认）
 - `bash install.sh --dock=hide`：Dock 总是自动隐藏
 
+安装后可在应用列表打开 **Mice 桌面个性化**，集中调整程序坞透明度、目录位置、登录界面和聚焦搜索。聚焦搜索默认快捷键为 **Ctrl+Alt+Space**，支持搜索应用和常用目录里的文件。
+
 ## 三、卸载
 
     bash uninstall.sh
