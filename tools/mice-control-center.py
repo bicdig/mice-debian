@@ -83,7 +83,7 @@ def configure_shortcut(enabled):
         script = APP_DIR / "spotlight.py"
         child.set_string("name", "Mice Spotlight")
         child.set_string("command", f"python3 {shlex.quote(str(script))}")
-        child.set_string("binding", "<Control><Alt>space")
+        child.set_string("binding", "<Control><Shift>m")
         if SHORTCUT_PATH not in paths:
             paths.append(SHORTCUT_PATH)
     else:
@@ -230,7 +230,7 @@ class ControlCenter(Gtk.Application):
         heading.get_style_context().add_class("title-3")
         box.pack_start(heading, False, False, 0)
         if description:
-            detail = Gtk.Label(label=description, xalign=0, line_wrap=True)
+            detail = Gtk.Label(label=description, xalign=0, wrap=True)
             detail.get_style_context().add_class("dim-label")
             box.pack_start(detail, False, False, 0)
         return box
@@ -268,7 +268,7 @@ class ControlCenter(Gtk.Application):
         folder_row.pack_start(Gtk.Label(label="更实", xalign=1), False, False, 0)
         page.pack_start(folder_row, False, False, 0)
 
-        info = Gtk.Label(label="软件夹和搜索文字采用浅色 Mice 样式。部分 GNOME Shell 样式在重新登录后完全刷新。", xalign=0, line_wrap=True)
+        info = Gtk.Label(label="软件夹和搜索文字采用浅色 Mice 样式。部分 GNOME Shell 样式在重新登录后完全刷新。", xalign=0, wrap=True)
         info.get_style_context().add_class("dim-label")
         page.pack_start(info, False, False, 0)
         return page
@@ -368,7 +368,7 @@ class ControlCenter(Gtk.Application):
         self._shortcut_handler = toggle.connect("notify::active", self._toggle_shortcut)
         toggle_row.pack_end(toggle, False, False, 0)
         page.pack_start(toggle_row, False, False, 0)
-        shortcut_label = Gtk.Label(label="快捷键：Ctrl + Alt + Space", xalign=0)
+        shortcut_label = Gtk.Label(label="快捷键：Ctrl + Shift + M", xalign=0)
         shortcut_label.get_style_context().add_class("dim-label")
         page.pack_start(shortcut_label, False, False, 0)
 

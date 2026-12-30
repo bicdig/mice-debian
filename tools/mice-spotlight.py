@@ -6,6 +6,7 @@ import threading
 from pathlib import Path
 
 import gi
+gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
@@ -161,7 +162,7 @@ class Spotlight(Gtk.Application):
         self.scroll.set_propagate_natural_height(True)
         self.scroll.add(self.results)
         outer.pack_start(self.scroll, False, False, 0)
-        hint = Gtk.Label(label="Ctrl  Alt  Space     ↑ ↓ 选择     Enter 打开     Esc 关闭")
+        hint = Gtk.Label(label="Ctrl  Shift  M     ↑ ↓ 选择     Enter 打开     Esc 关闭")
         hint.get_style_context().add_class("hint")
         outer.pack_start(hint, False, False, 0)
         self.entry.grab_focus()
