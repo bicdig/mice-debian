@@ -256,7 +256,7 @@ class ControlCenter(Gtk.Application):
         row.pack_start(Gtk.Label(label="更实", xalign=1), False, False, 0)
         page.pack_start(row, False, False, 0)
 
-        page.pack_start(self._section("软件夹弹窗透明度", "调整应用文件夹弹窗的暖白透明度；GNOME Shell 样式会在重新登录后刷新。"), False, False, 0)
+        page.pack_start(self._section("Mac 玻璃软件夹", "调整磨砂玻璃弹窗的暖白透明度；点弹窗外关闭，左右图标保持居中。"), False, False, 0)
         folder_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         folder_row.pack_start(Gtk.Label(label="更透明", xalign=0), False, False, 0)
         folder_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.35, 0.98, 0.01)
@@ -286,7 +286,7 @@ class ControlCenter(Gtk.Application):
                 return float(match.group(1))
         except OSError:
             pass
-        return 0.88
+        return 0.67
 
     def _folder_opacity_changed(self, scale):
         try:

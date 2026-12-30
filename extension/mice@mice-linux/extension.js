@@ -1,5 +1,7 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
+import * as AppDisplay from 'resource:///org/gnome/shell/ui/appDisplay.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -19,9 +21,34 @@ export default class MiceExtension extends Extension {
         this._clockIndex = this._clockParent.get_children().indexOf(this._clock);
         this._clockParent.remove_child(this._clock);
         Main.panel._rightBox.add_child(this._clock);
+
+        this._outsideClickId = global.stage.connect('captured-event', (_stage, event) => {
+            if (event.type() !== Clutter.EventType.BUTTON_PRESS)
+                return Clutter.EVENT_PROPAGATE;
+
+            const dialog = Main.layoutManager.overviewGroup.get_children()
+                .find(actor => actor instanceof AppDisplay.AppFolderDialog && actor._isOpen);
+            if (!dialog)
+                return Clutter.EVENT_PROPAGATE;
+
+            const [x, y] = event.get_coords();
+            const content = dialog._viewBox;
+            const [left, top] = content.get_transformed_position();
+            const inside = x >= left && x <= left + content.width &&
+                y >= top && y <= top + content.height;
+            if (inside)
+                return Clutter.EVENT_PROPAGATE;
+
+            dialog.popdown();
+            return Clutter.EVENT_STOP;
+        });
     }
 
     disable() {
+        if (this._outsideClickId) {
+            global.stage.disconnect(this._outsideClickId);
+            this._outsideClickId = null;
+        }
         this._icon?.destroy();
         this._icon = null;
         this._hidden?.forEach(c => c.show());

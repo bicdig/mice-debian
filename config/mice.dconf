@@ -54,7 +54,11 @@ corner-radius=22
 blur=false
 
 [org/gnome/shell/extensions/blur-my-shell/appfolder]
-blur=false
+blur=true
+customize=true
+sigma=30
+brightness=0.82
+style-dialogs=0
 
 [org/gnome/shell/extensions/hidetopbar]
 enable-intellihide=true
